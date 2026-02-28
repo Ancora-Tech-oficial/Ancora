@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>LGEST – Plataforma de Cursos</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== ACTIVATION OVERLAY ===== -->
+<div id="activation-overlay">
+  <div class="activation-box">
+    <div class="lock-icon">🔒</div>
+    <h2>Site Temporariamente Bloqueado</h2>
+    <p>A licença de uso deste site expirou.<br>Insira o código de activação para continuar, ou contacte o programador para renovar o acesso.</p>
+    <input type="password" id="activation-code-input" placeholder="Código de activação" maxlength="30" />
+    <div class="activation-error" id="activation-error">❌ Código incorreto. Por favor, contacte o programador.</div>
+    <button class="btn-activate" onclick="submitActivationCode()">🔓 Activar Site</button>
+    <a href="https://wa.me/935220043?text=Olá%2C%20pretendo%20renovar%20a%20licença%20do%20site%20LGEST." class="btn-contact-dev" target="_blank">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Contactar Programador
+    </a>
+  </div>
+</div>
+
+<!-- ===== ADMIN LOGIN OVERLAY ===== -->
+<div id="admin-login-overlay">
+  <div class="login-box">
+    <div class="logo-small">LGEST<span>.</span></div>
+    <h3>Painel Administrativo</h3>
+    <label>Email</label>
+    <input type="email" id="login-email" placeholder="admin@lgest.com" />
+    <label>Senha</label>
+    <input type="password" id="login-password" placeholder="••••••••" />
+    <div class="login-error" id="login-error">❌ Credenciais inválidas.</div>
+    <button class="btn-login" onclick="doAdminLogin()">Entrar no Painel</button>
+    <button class="btn-close-login" onclick="closeAdminLogin()">← Voltar ao Site</button>
+  </div>
+</div>
+
+<!-- ===== EDIT COURSE MODAL ===== -->
+<div class="edit-modal-overlay" id="edit-modal-overlay">
+  <div class="edit-modal">
+    <h3>✏️ Editar Curso</h3>
+    <input type="hidden" id="edit-course-id">
+    <div class="form-group"><label>Título do Curso</label><input type="text" id="edit-title"></div>
+    <div class="form-group"><label>Descrição</label><textarea id="edit-desc"></textarea></div>
+    <div class="form-group"><label>Categoria</label><input type="text" id="edit-cat"></div>
+    <div class="form-group"><label>Preço (KZ)</label><input type="number" id="edit-price"></div>
+    <div class="form-group"><label>URL da Imagem</label><input type="text" id="edit-img" placeholder="https://..."></div>
+    <div class="modal-actions">
+      <button class="btn-save" onclick="saveEditCourse()">💾 Guardar</button>
+      <button class="btn-danger" onclick="closeEditModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CART OVERLAY ===== -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h3>🛒 Carrinho</h3>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items-list">
+    <div class="cart-empty">
+      <div class="empty-icon">🛒</div>
+      <p>O seu carrinho está vazio.</p>
+    </div>
+  </div>
+  <div class="cart-total" id="cart-total" style="display:none">
+    <div class="cart-total-row">
+      <span>Total:</span>
+      <span id="cart-total-price">0 KZ</span>
+    </div>
+    <button class="btn-checkout" onclick="checkoutWhatsapp()">Finalizar Compra</button>
+    <a id="checkout-wa-link" href="#" class="btn-checkout-wa" target="_blank">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Encomendar via WhatsApp
+    </a>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== MAIN SITE ===== -->
+<div id="main-site">
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="logo">LGEST<span>.</span></div>
+    <ul class="nav-links">
+      <li><a href="#cursos">Cursos</a></li>
+      <li><a href="#categorias">Categorias</a></li>
+      <li><a href="#sobre">Sobre Nós</a></li>
+      <li><a href="mailto:24inglesparavida@gmail.com">Contacto</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="cart-btn" onclick="openCart()">
+        🛒 Carrinho <span class="cart-count" id="cart-count">0</span>
+      </button>
+      <button class="btn-admin-nav" onclick="openAdminLogin()">⚙ Admin</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">✦ Plataforma de Ensino em Angola</div>
+    <h1>Aprende. Cresce.<br><em>Transforma-te.</em></h1>
+    <p>A LGEST é a plataforma líder em cursos profissionais em Angola. Aprende no teu ritmo, com instrutores especializados e certificação reconhecida.</p>
+    <div class="hero-btns">
+      <button class="btn-hero-primary" onclick="document.getElementById('cursos').scrollIntoView({behavior:'smooth'})">Explorar Cursos</button>
+      <a href="https://wa.me/956147758" class="btn-hero-secondary" target="_blank">💬 Falar Connosco</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">120+</div><div class="stat-label">Cursos Disponíveis</div></div>
+      <div class="stat"><div class="stat-num">5.000+</div><div class="stat-label">Alunos Formados</div></div>
+      <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Taxa de Satisfação</div></div>
+      <div class="stat"><div class="stat-num">40+</div><div class="stat-label">Instrutores Experts</div></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section features-bg">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🎓</div>
+        <h3>Certificação Oficial</h3>
+        <p>Certificados reconhecidos pelo mercado de trabalho angolano e internacional.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Aprende em Qualquer Lugar</h3>
+        <p>Acesso total no telemóvel, tablet ou computador. Estuda quando quiseres.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👨‍🏫</div>
+        <h3>Mentoria Especializada</h3>
+        <p>Instrutores experientes e suporte personalizado em cada etapa da aprendizagem.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Pagamento Simples</h3>
+        <p>Paga facilmente via Multicaixa, transferência bancária ou contacta-nos via WhatsApp.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSES -->
+  <section class="section" id="cursos">
+    <div class="section-header">
+      <div class="section-tag">Catálogo</div>
+      <h2>Os Nossos Cursos</h2>
+      <p>Descobre centenas de cursos em diversas áreas do conhecimento, todos com certificação.</p>
+    </div>
+    <div class="filter-tabs" id="filter-tabs">
+      <button class="filter-tab active" onclick="filterCourses('todos', this)">Todos</button>
+      <button class="filter-tab" onclick="filterCourses('tecnologia', this)">Tecnologia</button>
+      <button class="filter-tab" onclick="filterCourses('negocios', this)">Negócios</button>
+      <button class="filter-tab" onclick="filterCourses('design', this)">Design</button>
+      <button class="filter-tab" onclick="filterCourses('saude', this)">Saúde</button>
+      <button class="filter-tab" onclick="filterCourses('idiomas', this)">Idiomas</button>
+      <button class="filter-tab" onclick="filterCourses('juridico', this)">Jurídico</button>
+    </div>
+    <div class="courses-grid" id="courses-grid"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="sobre" style="background:#fff; border-top:1px solid var(--border);">
+    <div class="section-header">
+      <div class="section-tag">Sobre Nós</div>
+      <h2>Porquê a LGEST?</h2>
+      <p>Somos uma plataforma angolana comprometida com a qualidade do ensino e o desenvolvimento profissional de Angola.</p>
+    </div>
+    <div style="max-width:720px;margin:0 auto;text-align:center;color:var(--text-light);font-size:16px;line-height:1.8;">
+      A <strong style="color:var(--primary)">LGEST</strong> foi fundada com a missão de democratizar o acesso à educação de qualidade em Angola. A nossa plataforma oferece cursos em todas as áreas do conhecimento, desde tecnologia e negócios até saúde, direito e idiomas. Acreditamos que o conhecimento é o caminho para o progresso pessoal e colectivo.
+      <br><br>
+      Para mais informações, contacta-nos:<br>
+      📧 <a href="mailto:24inglesparavida@gmail.com" style="color:var(--accent2)">24inglesparavida@gmail.com</a><br>
+      📱 <a href="https://wa.me/956147758" style="color:var(--success)" target="_blank">+244 956 147 758</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">LGEST<span style="color:var(--accent)">.</span></div>
+        <p>A plataforma líder de cursos profissionais em Angola. Aprende, cresce e transforma a tua vida.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Cursos</h4>
+        <ul>
+          <li><a href="#">Tecnologia</a></li>
+          <li><a href="#">Negócios</a></li>
+          <li><a href="#">Design</a></li>
+          <li><a href="#">Idiomas</a></li>
+          <li><a href="#">Saúde</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Empresa</h4>
+        <ul>
+          <li><a href="#">Sobre Nós</a></li>
+          <li><a href="#">Instrutores</a></li>
+          <li><a href="#">Carreiras</a></li>
+          <li><a href="#">Termos de Uso</a></li>
+          <li><a href="#">Privacidade</a></li>
+        </ul>
+      </div>
+      <div class="footer-col footer-contact">
+        <h4>Contacto</h4>
+        <a href="mailto:24inglesparavida@gmail.com">📧 24inglesparavida@gmail.com</a>
+        <a href="https://wa.me/956147758" target="_blank">📱 +244 956 147 758</a>
+        <a href="#">📍 Luanda, Angola</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 LGEST. Todos os direitos reservados.</span>
+      <span>Feito com ❤ para Angola</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== ADMIN PANEL ===== -->
+<div id="admin-panel">
+  <div class="admin-topbar">
+    <div class="logo">LGEST<span style="color:var(--accent)">.</span> <span style="font-size:14px;font-family:'DM Sans';font-weight:400;color:rgba(255,255,255,0.6)">Painel Admin</span></div>
+    <div class="admin-topbar-right">
+      <span class="admin-badge" onclick="menu()">Menu</span>
+      <button class="btn-logout" onclick="doLogout()">Sair ↗</button>
+    </div>
+  </div>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-nav-item active" onclick="showAdminSection('dashboard', this)">📊 Dashboard</div>
+      <div class="admin-nav-item" onclick="showAdminSection('cursos', this)">📚 Gerir Cursos</div>
+      <div class="admin-nav-item" onclick="showAdminSection('adicionar', this)">➕ Adicionar Curso</div>
+      <div class="admin-nav-item" onclick="showAdminSection('paleta', this)">🎨 Paleta de Cores</div>
+      <div class="admin-nav-item" onclick="showAdminSection('credenciais', this)">🔐 Credenciais</div>
+      <div class="admin-nav-item" onclick="showAdminSection('programador', this)">👨‍💻 Solicitar Programador</div>
+    </aside>
+    <main class="admin-main">
+
+      <!-- DASHBOARD -->
+      <div class="admin-section active" id="admin-dashboard">
+        <h2 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:24px;color:var(--primary)">Dashboard</h2>
+        <div class="stat-cards">
+          <div class="stat-card"><div class="num" id="stat-total-cursos">0</div><div class="lbl">Total de Cursos</div></div>
+          <div class="stat-card"><div class="num">5.000+</div><div class="lbl">Alunos</div></div>
+          <div class="stat-card"><div class="num" id="stat-categorias">0</div><div class="lbl">Categorias</div></div>
+          <div class="stat-card"><div class="num">98%</div><div class="lbl">Satisfação</div></div>
+        </div>
+        <div class="admin-card">
+          <h3>📊 Resumo Rápido</h3>
+          <p style="color:var(--text-light);font-size:14px;line-height:1.7">
+            Bem-vindo ao painel administrativo da LGEST. Aqui pode gerir todos os cursos, editar descrições, alterar a paleta de cores do site, actualizar as suas credenciais de acesso e solicitar suporte ao programador para adicionar novas funcionalidades ou imagens manualmente.
+          </p>
+        </div>
+      </div>
+
+      <!-- GERIR CURSOS -->
+      <div class="admin-section" id="admin-cursos">
+        <h2 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:24px;color:var(--primary)">Gerir Cursos</h2>
+        <div class="admin-card">
+          <h3>📚 Lista de Cursos</h3>
+          <div style="overflow-x:auto">
+            <table class="admin-table" id="admin-courses-table">
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Categoria</th>
+                  <th>Preço (KZ)</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="admin-courses-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADICIONAR CURSO -->
+      <div class="admin-section" id="admin-adicionar">
+        <h2 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:24px;color:var(--primary)">Adicionar Novo Curso</h2>
+        <div class="admin-card">
+          <h3>➕ Novo Curso</h3>
+          <div class="form-group"><label>Título do Curso *</label><input type="text" id="new-title" placeholder="Ex: Curso de Excel Avançado"></div>
+          <div class="form-group"><label>Descrição *</label><textarea id="new-desc" placeholder="Descreva o conteúdo do curso..."></textarea></div>
+          <div class="form-group"><label>Categoria *</label>
+            <select id="new-cat">
+              <option value="tecnologia">Tecnologia</option>
+              <option value="negocios">Negócios</option>
+              <option value="design">Design</option>
+              <option value="saude">Saúde</option>
+              <option value="idiomas">Idiomas</option>
+              <option value="juridico">Jurídico</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Preço (KZ) *</label><input type="number" id="new-price" placeholder="Ex: 25000"></div>
+          <div class="form-group"><label>Duração</label><input type="text" id="new-duration" placeholder="Ex: 40 horas"></div>
+          <div class="form-group"><label>Nível</label><select id="new-level"><option>Iniciante</option><option>Intermédio</option><option>Avançado</option><option>Todos os Níveis</option></select></div>
+          <div class="form-group"><label>URL da Imagem (Opcional)</label><input type="text" id="new-img" placeholder="https://exemplo.com/imagem.jpg"></div>
+          <div class="form-group"><label>Emoji / Ícone (se sem imagem)</label><input type="text" id="new-emoji" placeholder="Ex: 💻" maxlength="4"></div>
+          <p style="font-size:12px;color:var(--text-light);margin-bottom:16px;">💡 <strong>Nota:</strong> Se não tiver URL de imagem, o programador pode adicionar a imagem manualmente no código. Basta colocar o emoji como placeholder.</p>
+          <button class="btn-save" onclick="addNewCourse()">➕ Adicionar Curso</button>
+          <div class="success-msg" id="add-success">✅ Curso adicionado com sucesso!</div>
+        </div>
+      </div>
+
+      <!-- PALETA DE CORES -->
+      <div class="admin-section" id="admin-paleta">
+        <h2 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:24px;color:var(--primary)">Paleta de Cores</h2>
+        <div class="admin-card">
+          <h3>🎨 Personalizar Cores</h3>
+          <p style="color:var(--text-light);font-size:14px;margin-bottom:22px;line-height:1.6">Altere as cores principais do site. As mudanças são aplicadas imediatamente. Para personalização avançada, contacte o programador.</p>
+          <div class="palette-grid">
+            <div class="form-group">
+              <label>Cor Principal</label>
+              <div style="display:flex;align-items:center;gap:10px">
+                <input type="color" id="color-primary" value="#0a1628" style="width:50px;height:40px;padding:2px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer">
+                <input type="text" id="color-primary-hex" value="#0a1628" style="flex:1">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Cor de Destaque (Dourado)</label>
+              <div style="display:flex;align-items:center;gap:10px">
+                <input type="color" id="color-accent" value="#e8a020" style="width:50px;height:40px;padding:2px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer">
+                <input type="text" id="color-accent-hex" value="#e8a020" style="flex:1">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Cor de Destaque 2 (Azul)</label>
+              <div style="display:flex;align-items:center;gap:10px">
+                <input type="color" id="color-accent2" value="#1e88e5" style="width:50px;height:40px;padding:2px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer">
+                <input type="text" id="color-accent2-hex" value="#1e88e5" style="flex:1">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Cor de Fundo</label>
+              <div style="display:flex;align-items:center;gap:10px">
+                <input type="color" id="color-bg" value="#f4f6fb" style="width:50px;height:40px;padding:2px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer">
+                <input type="text" id="color-bg-hex" value="#f4f6fb" style="flex:1">
+              </div>
+            </div>
+          </div>
+          <button class="btn-save" onclick="applyColors()">🎨 Aplicar Cores</button>
+          <div class="success-msg" id="color-success">✅ Cores actualizadas!</div>
+        </div>
+      </div>
+
+      <!-- CREDENCIAIS -->
+      <div class="admin-section" id="admin-credenciais">
+        <h2 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:24px;color:var(--primary)">Alterar Credenciais</h2>
+        <div class="admin-card">
+          <h3>🔐 Atualizar Acesso</h3>
+          <div class="form-group"><label>Novo Email</label><input type="email" id="new-email" placeholder="novo@email.com"></div>
+          <div class="form-group"><label>Nova Senha</label><input type="password" id="new-pass" placeholder="Nova senha"></div>
+          <div class="form-group"><label>Confirmar Nova Senha</label><input type="password" id="confirm-pass" placeholder="Confirmar senha"></div>
+          <button class="btn-save" onclick="updateCredentials()">💾 Guardar Credenciais</button>
+          <div class="success-msg" id="cred-success">✅ Credenciais actualizadas com sucesso!</div>
+          <div style="color:var(--danger);font-size:13px;margin-top:8px;display:none" id="cred-error"></div>
+        </div>
+      </div>
+
+      <!-- SOLICITAR PROGRAMADOR -->
+      <div class="admin-section" id="admin-programador">
+        <h2 style="font-family:'Playfair Display',serif;font-size:26px;margin-bottom:24px;color:var(--primary)">Solicitar Programador</h2>
+        <div class="admin-card">
+          <h3>👨‍💻 Contactar o Programador</h3>
+          <p style="color:var(--text-light);font-size:14px;line-height:1.7;margin-bottom:20px">
+            Para solicitar a adição de imagens nos cursos, novas funcionalidades, renovação de licença ou qualquer outra personalização técnica, contacte directamente o programador.
+          </p>
+          <div class="dev-contact-box">
+            <h4 style="margin-bottom:12px;color:#2e7d32">📋 O que o Programador Pode Fazer:</h4>
+            <ul style="color:#388e3c;font-size:14px;line-height:2;list-style:none;padding:0">
+              <li>✅ Adicionar imagens manualmente nos cards dos cursos</li>
+              <li>✅ Criar novas categorias ou secções</li>
+              <li>✅ Personalizar o design do site</li>
+              <li>✅ Renovar a licença de activação do site</li>
+              <li>✅ Adicionar novas funcionalidades</li>
+              <li>✅ Corrigir erros técnicos</li>
+            </ul>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap">
+            <a href="https://wa.me/956147758?text=Olá%2C%20sou%20administrador%20da%20LGEST%20e%20preciso%20de%20suporte%20técnico." class="btn-save" target="_blank" style="text-decoration:none;display:flex;align-items:center;gap:8px">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+              WhatsApp: +244 956 147 758
+            </a>
+            <a href="mailto:24inglesparavida@gmail.com?subject=Suporte%20LGEST&body=Olá%2C%20preciso%20de%20suporte%20técnico%20para%20o%20site%20LGEST." class="btn-edit" style="text-decoration:none;display:flex;align-items:center;gap:8px">
+              📧 Email do Suporte
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/956147758?text=Olá!%20Tenho%20interesse%20nos%20cursos%20da%20LGEST." class="whatsapp-float" target="_blank" title="Falar via WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+</a>
+
+ <script src="script.js"></script>
+</body>
+</html>
